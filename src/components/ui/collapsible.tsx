@@ -3,8 +3,8 @@ import { PropsWithChildren, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { AppText } from '@/components/ui/app-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -27,7 +27,7 @@ export function Collapsible({ children, title }: PropsWithChildren & { title: st
           />
         </ThemedView>
 
-        <ThemedText type="small">{title}</ThemedText>
+        <AppText variant="label" style={styles.title}>{title}</AppText>
       </Pressable>
       {isOpen && (
         <Animated.View entering={FadeIn.duration(200)}>
@@ -48,6 +48,9 @@ const styles = StyleSheet.create({
   },
   pressedHeading: {
     opacity: 0.7,
+  },
+  title: {
+    flexShrink: 1,
   },
   button: {
     width: Spacing.four,
