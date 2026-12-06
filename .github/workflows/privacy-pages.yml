@@ -26,12 +26,13 @@ jobs:
           persist-credentials: false
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Stage the privacy policy
         run: |
           mkdir _privacy_source
           cp docs/google-play/PRIVACY-POLICY.md _privacy_source/index.md
+          printf 'title: BoardPilot Privacy Policy\n' > _privacy_source/_config.yml
 
       - name: Build the policy page
         uses: actions/jekyll-build-pages@v1
@@ -43,7 +44,7 @@ jobs:
         run: test -s _privacy_site/privacy/index.html
 
       - name: Upload the policy site
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./_privacy_site
 
