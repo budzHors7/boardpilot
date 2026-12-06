@@ -20,6 +20,31 @@ export function formatUsbIdentifier(device: Pick<UsbDeviceDescriptor, 'vendorId'
   return `VID ${hex(device.vendorId)} · PID ${hex(device.productId)}`;
 }
 
+export type UsbDeviceEvidence = 'rp2350-bootsel' | 'cdc-acm' | 'mass-storage' | 'unknown';
+
+export function hasMicroPythonDescriptor(device: Pick<UsbDeviceDescriptor, 'manufacturerName' | 'productName'>) {
+  return [device.manufacturerName, device.productName].some((name) => /\bmicropython\b/i.test(name ?? ''));
+}
+
+export function getUsbDeviceEvidence(device: UsbDeviceDescriptor): UsbDeviceEvidence {
+  const hasMassStorageInterface = device.interfaces.some(
+    (usbInterface) => usbInterface.interfaceClass === 8,
+  );
+
+  if (hasMassStorageInterface && device.vendorId === 0x2e8a && device.productId === 0x000f) {
+    return 'rp2350-bootsel';
+  }
+
+  const hasCdcAcmControlInterface = device.interfaces.some(
+    (usbInterface) => usbInterface.interfaceClass === 2 && usbInterface.interfaceSubclass === 2,
+  );
+  if (hasCdcAcmControlInterface) {
+    return 'cdc-acm';
+  }
+
+  return hasMassStorageInterface ? 'mass-storage' : 'unknown';
+}
+
 export function classifyUsbDevice(device: UsbDeviceDescriptor) {
   const productName = device.productName?.trim();
   if (productName) {
@@ -38,10 +63,7 @@ export function classifyUsbDevice(device: UsbDeviceDescriptor) {
     return 'CP210x USB-to-UART bridge';
   }
 
-  const hasCdcAcmControlInterface = device.interfaces.some(
-    (usbInterface) => usbInterface.interfaceClass === 2 && usbInterface.interfaceSubclass === 2,
-  );
-  if (hasCdcAcmControlInterface) {
+  if (getUsbDeviceEvidence(device) === 'cdc-acm') {
     return 'USB CDC serial interface';
   }
 

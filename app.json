@@ -1,20 +1,22 @@
 {
   "expo": {
-    "name": "boardpilot",
+    "name": "BoardPilot",
     "slug": "boardpilot",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/boardpilot-launcher.png",
     "scheme": "boardpilot",
     "userInterfaceStyle": "automatic",
     "android": {
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundImage": "./assets/images/adaptive-background.png",
+        "backgroundColor": "#4C52CD",
+        "foregroundImage": "./assets/images/monochrome-icon.png",
         "monochromeImage": "./assets/images/monochrome-icon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false,
+      "package": "com.kookdevs.boardpilot"
     },
     "web": {
       "output": "server",
@@ -27,7 +29,12 @@
         {
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 76,
+          "android": {
+            "backgroundColor": "#101114",
+            "imageWidth": 144,
+            "resizeMode": "contain"
+          }
         }
       ],
       [
@@ -72,11 +79,23 @@
             ]
           }
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "27cac571-ea91-4fea-9f85-1efe72b0c82b"
+      }
+    },
+    "owner": "kookdevs"
   }
 }

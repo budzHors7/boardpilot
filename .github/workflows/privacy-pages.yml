@@ -1,0 +1,71 @@
+name: Publish BoardPilot privacy policy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/google-play/PRIVACY-POLICY.md
+      - .github/workflows/privacy-pages.yml
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage the privacy policy
+        run: |
+          mkdir _privacy_source
+          cp docs/google-play/PRIVACY-POLICY.md _privacy_source/index.md
+
+      - name: Build the policy page
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./_privacy_source
+          destination: ./_privacy_site
+
+      - name: Check the public policy path
+        run: test -s _privacy_site/privacy/index.html
+
+      - name: Upload the policy site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_privacy_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.policy.outputs.url }}
+    steps:
+      - name: Deploy the policy site
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+      - name: Show the privacy policy URL
+        id: policy
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          policy_url="${PAGES_URL%/}/privacy/"
+          printf 'url=%s\n' "$policy_url" >> "$GITHUB_OUTPUT"
+          printf '[BoardPilot Privacy Policy](%s)\n' "$policy_url" >> "$GITHUB_STEP_SUMMARY"

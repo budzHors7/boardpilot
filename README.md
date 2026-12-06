@@ -1,56 +1,74 @@
-# Welcome to your Expo app 👋
+# BoardPilot
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![BoardPilot banner showing the USB Terminal and live Diagnostics on Android phones](docs/google-play/feature-graphic.png)
 
-## Get started
+**BoardPilot** is a USB toolkit for Waveshare RP2350 development boards. Connect a board to an Android phone to inspect serial traffic, check live MicroPython readings, install supported firmware, and edit or run scripts from Studio.
 
-1. Install dependencies
+| App detail | Value |
+| --- | --- |
+| Version | 1.0.0 |
+| Android version code | 1 |
+| Android package | `com.kookdevs.boardpilot` |
+| Target Android API | 36 |
+| Google Play category | Tools |
+| Supported boards | Waveshare RP2350-USB-A and RP2350-USB-C |
+| Designed for | Android phones in portrait orientation |
 
-   ```bash
-   npm install
-   ```
+## Phone screenshots
 
-2. Start the app
+<table>
+  <tr>
+    <td><img src="docs/google-play/phone/01-live-diagnostics.png" width="190" alt="BoardPilot Diagnostics showing example CPU, heap, and temperature readings with a heap graph"></td>
+    <td><img src="docs/google-play/phone/02-usb-terminal.png" width="190" alt="MicroPython terminal with example serial commands and output"></td>
+    <td><img src="docs/google-play/phone/03-board-session.png" width="190" alt="Control screen with the example USB session, board model, and MicroPython version"></td>
+  </tr>
+  <tr>
+    <td align="center">Live Diagnostics</td>
+    <td align="center">USB Terminal</td>
+    <td align="center">Board session</td>
+  </tr>
+  <tr>
+    <td><img src="docs/google-play/phone/04-studio-editor.png" width="190" alt="Studio editor showing a syntax-highlighted Python file and indentation keys"></td>
+    <td><img src="docs/google-play/phone/05-firmware.png" width="190" alt="Firmware screen with the example installed version and the two Waveshare profiles"></td>
+  </tr>
+  <tr>
+    <td align="center">MicroPython Studio</td>
+    <td align="center">Firmware</td>
+  </tr>
+</table>
 
-   ```bash
-   npx expo start
-   ```
+The connected-board screenshots use a labeled example USB session.
 
-In the output, you'll find options to open the app in a
+## What you can do
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Console** reads USB serial text, sends commands at the MicroPython prompt, and shows raw USB bytes and connection events. The Terminal also opens full screen.
+- **Diagnostics** shows CPU frequency, free heap, and estimated chip temperature when supported MicroPython firmware reports them. Use the graph to see recent changes or open Pins to inspect supported GPIO.
+- **Firmware** checks available board and firmware details over USB and installs the bundled BoardPilot firmware for the two supported Waveshare models in BOOTSEL mode.
+- **Studio** saves projects on the phone with Expo SQLite and supports syntax highlighting, indentation controls, ZIP import and export, and running a selected Python file on a connected MicroPython board. You can also edit and export C firmware projects for the relevant SDK.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Use a USB-host-capable Android phone with a data cable or OTG adapter and connect it to the board’s native USB-C port. For MicroPython commands, scripts, and live readings, boot the board into MicroPython and wait for its interactive prompt.
 
-## Get a fresh project
+Android treats this package as a separate installation from the previous BoardPilot package. To transfer Studio projects, export their ZIP files in the previous app and import them in this release.
 
-When you're ready, run:
+## Develop locally
 
 ```bash
-npm run reset-project
+bun install
+bunx expo run:android
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+BoardPilot uses Expo Router and native Android modules for USB and Studio storage access. Build a native Android client to use these modules. Run `bun run studio:editor` after editing the bundled Studio browser code or its font. The install script generates that bundle automatically.
 
-### Other setup steps
+```bash
+bun test
+bunx expo lint
+bunx tsc --noEmit
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Google Play
 
-## Learn more
+The [Play Console listing guide](docs/google-play/PLAY-CONSOLE.md) contains the store copy, release notes, reviewer instructions, and submission requirements. It links to the [512 × 512 icon](docs/google-play/play-icon.png), [1024 × 500 feature graphic](docs/google-play/feature-graphic.png), and [full-resolution phone screenshots](docs/google-play/phone/).
 
-To learn more about developing your project with Expo, look at the following resources:
+## Privacy policy
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The [BoardPilot Privacy Policy](docs/google-play/PRIVACY-POLICY.md) covers USB board data, local Studio projects, and how to make a privacy inquiry.

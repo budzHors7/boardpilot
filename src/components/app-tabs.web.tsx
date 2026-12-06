@@ -4,9 +4,11 @@ import { Pressable, StyleSheet, type PressableInstance } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { BoardTabs } from '@/constants/board-tabs';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { createThemedStyles } from '@/hooks/use-theme';
 
 export default function AppTabs() {
+  const styles = useStyles();
   return (
     <Tabs style={styles.container}>
       <TabSlot style={styles.slot} />
@@ -22,6 +24,7 @@ export default function AppTabs() {
 }
 
 function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlotProps) {
+  const styles = useStyles();
   return (
     <Pressable
       {...props}
@@ -35,8 +38,8 @@ function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlotProps) 
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   slot: { flex: 1 },
   tabList: {
     flexDirection: 'row',
@@ -44,8 +47,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: Spacing.two,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
-    backgroundColor: Colors.backgroundElement,
+    borderColor: colors.border,
+    backgroundColor: colors.backgroundElement,
   },
   tab: {
     alignItems: 'center',
@@ -54,5 +57,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.compact,
     borderRadius: Radius.control,
   },
-  selected: { backgroundColor: Colors.backgroundSelected },
-});
+  selected: { backgroundColor: colors.backgroundSelected },
+}));

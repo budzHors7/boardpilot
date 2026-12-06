@@ -1,0 +1,14 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "production": {
+      "distribution": "store",
+      "bun": "1.4.4",
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  }
+}

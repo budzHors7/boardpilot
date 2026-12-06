@@ -1,5 +1,5 @@
 export const BoardTabs = [
-  { name: 'index', href: '/', label: 'Control', md: 'tune', sf: 'slider.horizontal.3' },
+  { name: '(control)', href: '/', label: 'Control', md: 'tune', sf: 'slider.horizontal.3' },
   { name: 'devices', href: '/devices', label: 'Devices', md: 'usb', sf: 'cable.connector' },
   {
     name: 'diagnostics',

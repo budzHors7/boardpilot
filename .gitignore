@@ -1,43 +1,68 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
-# dependencies
+# Dependencies
 node_modules/
 
-# Expo
-.expo/
-dist/
-web-build/
-expo-env.d.ts
+# Expo, Metro, and TypeScript output
+/.expo/
+/dist/
+/web-build/
+/expo-env.d.ts
+/.metro-health-check*
+*.tsbuildinfo
+/src/features/studio/editor-html.generated.ts
 
-# Native
+# Lint and test output
+/.eslintcache
+/coverage/
+/.nyc_output/
+
+# Expo prebuild output and native module caches
+/android/
+/ios/
+/modules/*/android/.gradle/
+/modules/*/android/.cxx/
+/modules/*/android/build/
+/modules/*/android/local.properties
 .kotlin/
 *.orig.*
+
+# Android release packages and local signing credentials
+*.apk
+*.aab
+*.apks
+*.keystore
 *.jks
 *.p8
 *.p12
 *.key
+*.pem
 *.mobileprovision
+/credentials.json
+/google-service-account.json
 
-# Metro
-.metro-health-check*
+# Local environment files. Keep shareable templates.
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
+!.env.*.template
 
-# debug
+# Logs and local editor or OS files
+*.log
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-
-# macOS
+/.idea/
+/.claude/settings.local.json
 .DS_Store
-*.pem
+Thumbs.db
+Desktop.ini
 
-# local env files
-.env*.local
+# Expo template reset output
+/example/
 
-# typescript
-*.tsbuildinfo
-
-example
-
-# generated native folders
-/ios
-/android
+# Local RP2350 firmware tools and generated build trees
+/firmware/rp2350/.tools/
+/firmware/rp2350/.build/

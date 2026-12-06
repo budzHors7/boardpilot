@@ -1,7 +1,8 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { BoardTabs } from '@/constants/board-tabs';
-import { Colors, Typography } from '@/constants/theme';
+import { Typography } from '@/constants/theme';
+import { useAppearance, useTheme } from '@/hooks/use-theme';
 
 const { fontFamily, fontSize, fontWeight } = Typography.navigation;
 const labelTypography = {
@@ -11,15 +12,19 @@ const labelTypography = {
 };
 
 export default function AppTabs() {
+  const colors = useTheme();
+  const { scheme } = useAppearance();
   return (
     <NativeTabs
-      backgroundColor={Colors.backgroundElement}
-      iconColor={{ default: Colors.textSecondary, selected: Colors.accent }}
-      indicatorColor={Colors.backgroundSelected}
+      backgroundColor={colors.tabBar}
+      blurEffect={scheme === 'dark' ? 'systemThinMaterialDark' : 'systemThinMaterialLight'}
+      tabBarRespectsIMEInsets
+      iconColor={{ default: colors.textSecondary, selected: colors.accent }}
+      indicatorColor={colors.backgroundSelected}
       labelVisibilityMode="labeled"
       labelStyle={{
-        default: { ...labelTypography, color: Colors.textSecondary },
-        selected: { ...labelTypography, color: Colors.accent },
+        default: { ...labelTypography, color: colors.textSecondary },
+        selected: { ...labelTypography, color: colors.accent },
       }}>
       {BoardTabs.map(({ name, label, md, sf }) => (
         <NativeTabs.Trigger key={name} name={name}>

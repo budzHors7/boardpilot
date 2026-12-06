@@ -1,5 +1,4 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import BoardPilotUsb from '../../modules/boardpilot-usb';
@@ -12,70 +11,47 @@ interface UsbDiscoveryState {
   devices: UsbDeviceDescriptor[];
 }
 
-const initialState: UsbDiscoveryState = { status: 'checking', devices: [] };
+const initialState: UsbDiscoveryState = { status: BoardPilotUsb ? 'checking' : 'unavailable', devices: [] };
+export const UsbDiscoveryContext = createContext(initialState);
 
-export function useUsbDiscovery(enabled: boolean) {
+export function useUsbDiscovery() {
+  return useContext(UsbDiscoveryContext);
+}
+
+export function useUsbInventory() {
   const [state, setState] = useState(initialState);
-  const focused = useRef(false);
-  const requestSequence = useRef(0);
 
-  const refresh = useCallback(async () => {
-    const request = ++requestSequence.current;
-
-    if (!BoardPilotUsb) {
-      if (focused.current) {
-        setState({ status: 'unavailable', devices: [] });
-      }
-      return;
-    }
-
-    if (focused.current) {
-      setState((current) => ({ ...current, status: 'checking' }));
-    }
-
-    try {
-      const result = await BoardPilotUsb.scan();
-      if (!focused.current || request !== requestSequence.current) {
-        return;
-      }
-
-      setState({
-        status: result.supported ? 'ready' : 'unsupported',
-        devices: result.devices,
-      });
-    } catch {
-      if (focused.current && request === requestSequence.current) {
-        setState({ status: 'error', devices: [] });
-      }
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!enabled) {
-        return undefined;
-      }
-
-      focused.current = true;
-      const usbSubscription = BoardPilotUsb?.addListener('onUsbDevicesChanged', () => {
-        void refresh();
-      });
-      const appStateSubscription = AppState.addEventListener('change', (nextState) => {
-        if (nextState === 'active') {
-          void refresh();
+  useEffect(() => {
+    const native = BoardPilotUsb;
+    if (!native) return;
+    let active = true;
+    let sequence = 0;
+    const refresh = () => {
+      const request = ++sequence;
+      void native.scan().then((result) => {
+        if (active && request === sequence) {
+          setState({ status: result.supported ? 'ready' : 'unsupported', devices: result.devices });
         }
+      }).catch(() => {
+        if (active && request === sequence) setState({ status: 'error', devices: [] });
       });
-
-      void refresh();
-
-      return () => {
-        focused.current = false;
-        requestSequence.current += 1;
-        usbSubscription?.remove();
-        appStateSubscription.remove();
-      };
-    }, [enabled, refresh]),
-  );
+    };
+    const usbSubscription = native.addListener('onUsbDevicesChanged', ({ token }) => {
+      const result = native.scanForNotice(token);
+      if (!active || !result) return;
+      sequence++;
+      setState({ status: result.supported ? 'ready' : 'unsupported', devices: result.devices });
+    });
+    const appStateSubscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') refresh();
+    });
+    refresh();
+    return () => {
+      active = false;
+      usbSubscription.remove();
+      appStateSubscription.remove();
+    };
+  }, []);
 
   return state;
 }

@@ -1,0 +1,13 @@
+{
+  "boardId": "waveshare.rp2350-usb-c",
+  "version": "0.1.0",
+  "byteLength": 66560,
+  "sha256": "9b37cd11bb2f5c0f3f2150bebc15a3d3da1614f41b82d8133359bfc3f04f04ab",
+  "uf2FamilyId": 3834380121,
+  "minAddress": 268435456,
+  "maxAddressExclusive": 270532608,
+  "rp2350E10Workaround": {
+    "targetAddress": 285212416,
+    "blockSha256": "beba6c28ea1a9d1bb050c7870c039077e6b5a2a0d77d3b4d2d9c2b52bc5c585f"
+  }
+}
