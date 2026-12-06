@@ -1,9 +1,0 @@
-expo.modules.boardpilotusb.boardpilot-usb-pngs-0 C:\Code Projects\boardpilot\modules\boardpilot-usb\android\build\generated\res\pngs\release
-expo.modules.boardpilotusb.boardpilot-usb-updated_navigation_xml-1 C:\Code Projects\boardpilot\modules\boardpilot-usb\android\build\generated\updated_navigation_xml\release
-expo.modules.boardpilotusb.boardpilot-usb-mergeReleaseResources-2 C:\Code Projects\boardpilot\modules\boardpilot-usb\android\build\intermediates\incremental\release\mergeReleaseResources\merged.dir
-expo.modules.boardpilotusb.boardpilot-usb-mergeReleaseResources-3 C:\Code Projects\boardpilot\modules\boardpilot-usb\android\build\intermediates\incremental\release\mergeReleaseResources\stripped.dir
-expo.modules.boardpilotusb.boardpilot-usb-release-4 C:\Code Projects\boardpilot\modules\boardpilot-usb\android\build\intermediates\merged_res\release\mergeReleaseResources
-expo.modules.boardpilotusb.boardpilot-usb-release-5 C:\Code Projects\boardpilot\modules\boardpilot-usb\android\build\intermediates\packaged_res\release\packageReleaseResources
-expo.modules.boardpilotusb.boardpilot-usb-main-6 C:\Code Projects\boardpilot\modules\boardpilot-usb\android\src\main\res
-expo.modules.boardpilotusb.boardpilot-usb-release-7 C:\Code Projects\boardpilot\modules\boardpilot-usb\android\src\release\res
-gradleHome-0 C:\Users\Anda Hanise\.gradle
