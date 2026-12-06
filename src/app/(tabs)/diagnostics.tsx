@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, TextInput } from 'react-native';
 
-import { BoardAction, BoardScreen, Choices, DataRows, Panel, PanelTitle, Section } from '@/components/board-ui';
+import { BoardAction, BoardColumns, BoardScreen, Choices, DataRows, Panel, PanelTitle, Section } from '@/components/board-ui';
 import { SystemHistoryChart } from '@/components/system-history-chart';
 import { AppText } from '@/components/ui/app-text';
 import { Radius, Spacing, Typography } from '@/constants/theme';
@@ -35,25 +35,29 @@ export default function DiagnosticsScreen() {
     <BoardScreen title="Diagnostics" intro="Inspect system health, power, and pins.">
       <Choices label="Diagnostic view" options={views} value={selected} onChange={setSelected} />
       <Section title={title}>
-        <Panel>
-          {selected === 'power' ? (
+        {selected === 'power' ? (
+          <Panel>
             <PanelTitle icon="power" title="USB power measurements unavailable"
               detail={rp2350 || state.status === 'ready'
                 ? 'The Waveshare RP2350 USB-A and USB-C boards do not provide USB voltage, current, or wattage telemetry. These readings require a separate USB power meter.'
                 : 'The connected hardware must report USB voltage and current to show power here.'} />
-          ) : !monitoring || !rp2350 ? (
+          </Panel>
+        ) : !monitoring || !rp2350 ? (
+          <Panel>
             <PanelTitle icon="chip" title="Live readings unavailable"
               detail={state.status === 'ready'
                 ? 'The current BoardPilot firmware does not report system or pin telemetry. These readings use MicroPython on the Waveshare RP2350.'
                 : monitoring && state.microPython
                   ? 'This MicroPython board does not have a supported diagnostics profile. Live reads currently support the Waveshare RP2350.'
                   : 'Connect a Waveshare RP2350 running MicroPython to read live values.'} />
-          ) : selected === 'system' ? (
-            <SystemReadings key={state.connection.sessionId} ready={!!state.replReady} read={readRp2350System} />
-          ) : (
+          </Panel>
+        ) : selected === 'system' ? (
+          <SystemReadings key={state.connection.sessionId} ready={!!state.replReady} read={readRp2350System} />
+        ) : (
+          <Panel>
             <PinReadings key={state.connection.sessionId} ready={!!state.replReady} read={readRp2350Pin} />
-          )}
-        </Panel>
+          </Panel>
+        )}
       </Section>
     </BoardScreen>
   );
@@ -101,19 +105,23 @@ function SystemReadings({ ready, read }: { ready: boolean; read: () => Promise<R
 
   const { cpuHz, freeHeapBytes, temperatureC } = readings ?? {};
   return (
-    <>
-      <DataRows rows={[
-        { label: 'CPU frequency', value: cpuHz === undefined ? undefined : (cpuHz / 1000000).toFixed(1) + ' MHz' },
-        { label: 'Free MicroPython heap', value: freeHeapBytes === undefined ? undefined : (freeHeapBytes / 1024).toFixed(1) + ' KiB' },
-        { label: 'Estimated chip temperature', value: temperatureC === undefined ? undefined : temperatureC.toFixed(1) + ' °C' },
-      ]} />
-      <AppText variant="caption" themeColor={failed ? 'pending' : 'textSecondary'}>
-        {failed ? readings ? 'Refresh failed. Showing the last readings.' : 'No valid readings yet. Check Console → Debug.'
-          : !readings && !ready ? 'Waiting for the >>> prompt. Check Console → Terminal.'
-            : 'Refreshes automatically while MicroPython is idle.'}
-      </AppText>
-      <SystemHistoryChart samples={samples} />
-    </>
+    <BoardColumns>
+      <Panel>
+        <DataRows rows={[
+          { label: 'CPU frequency', value: cpuHz === undefined ? undefined : (cpuHz / 1000000).toFixed(1) + ' MHz' },
+          { label: 'Free MicroPython heap', value: freeHeapBytes === undefined ? undefined : (freeHeapBytes / 1024).toFixed(1) + ' KiB' },
+          { label: 'Estimated chip temperature', value: temperatureC === undefined ? undefined : temperatureC.toFixed(1) + ' °C' },
+        ]} />
+        <AppText variant="caption" themeColor={failed ? 'pending' : 'textSecondary'}>
+          {failed ? readings ? 'Refresh failed. Showing the last readings.' : 'No valid readings yet. Check Console → Debug.'
+            : !readings && !ready ? 'Waiting for the >>> prompt. Check Console → Terminal.'
+              : 'Refreshes automatically while MicroPython is idle.'}
+        </AppText>
+      </Panel>
+      <Panel>
+        <SystemHistoryChart samples={samples} />
+      </Panel>
+    </BoardColumns>
   );
 }
 

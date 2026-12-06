@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { BoardAction, BoardScreen, Choices, Panel, PanelTitle, Section } from '@/components/board-ui';
+import { BoardAction, BoardColumns, BoardScreen, Choices, Panel, PanelTitle, Section } from '@/components/board-ui';
 import { MicroPythonDetailsAction } from '@/components/micropython-details-action';
 import { AppText } from '@/components/ui/app-text';
 import { TechnicalText } from '@/components/ui/technical-text';
@@ -54,66 +54,69 @@ export default function DevicesScreen() {
 
   return (
     <BoardScreen title="Devices" intro="Choose how to connect to a board.">
-      <Section title="Connection method">
-        <Choices label="Connection method" options={transports} value={selected} onChange={setSelected} />
-        <Panel>
-          <PanelTitle icon={selected} title={title} detail={detail} />
-          {selected === 'usb' ? (
-            <UsbDiscovery state={usbDiscovery} onConnect={canConnect ? (id) => void connect(id) : undefined}
-              onMonitor={canConnect ? (id) => {
-                void monitorSerial(id);
-                router.navigate({ pathname: '/console', params: { view: 'terminal' } });
-              } : undefined} />
-          ) : (
-            <AppText accessibilityLiveRegion="polite" themeColor="pending">
-              {transportDetails[selected].availability}
-            </AppText>
-          )}
-        </Panel>
-      </Section>
-
-      <Section title="Board session">
-        <Panel>
-          {session.status === 'ready' ? (
-            <>
-              <PanelTitle icon="chip" title={getBoardProfile(session.identity.boardId)?.displayName ?? session.identity.boardId}
-                detail={session.identity.chip + ' · USB CDC'} />
-              <TechnicalText>{'Firmware ' + session.identity.firmware}</TechnicalText>
-              <TechnicalText>{'Revision ' + (session.identity.boardRevision ?? 'Unknown')}</TechnicalText>
-              <TechnicalText>{session.identity.boardId}</TechnicalText>
-              <TechnicalText>{formatUsbIdentifier(session.connection)}</TechnicalText>
-              <BoardAction label="Disconnect" onPress={() => void disconnect()} />
-            </>
-          ) : session.status === 'monitoring' ? (
-            <>
-              <PanelTitle icon="usb" title={session.microPython?.machine ?? 'USB serial open'} detail={session.microPython
-                ? 'Reported by MicroPython over USB CDC.'
-                : session.verificationFailure
-                ? sessionIssue(session.verificationFailure)
-                : 'Serial monitoring is active.'} />
-              {session.microPython && <TechnicalText>{'MicroPython ' + session.microPython.version}</TechnicalText>}
-              {session.verificationFailure && !session.microPython && <ConnectionFailure />}
-              <MicroPythonDetailsAction />
-              <BoardAction label="Disconnect" onPress={() => void disconnect()} />
-            </>
-          ) : session.status === 'error' || session.status === 'recovery' ? (
-            <>
-              <PanelTitle icon="usb" title="Board session unavailable" detail={sessionIssue(session.reason)} />
-              <ConnectionFailure />
-              {session.reason === 'close-timeout' && <BoardAction label="Retry disconnect" onPress={() => void disconnect()} />}
-            </>
-          ) : (
-            <PanelTitle icon="usb" title="No active board session"
-              detail="Connect to a detected USB device to read its board and firmware details." />
-          )}
-        </Panel>
-      </Section>
-      <Section title="Attached peripherals">
-        <Panel>
-          <PanelTitle icon="usb" title="No peripherals reported"
-            detail="Peripherals appear here when a connected board reports them." />
-        </Panel>
-      </Section>
+      <BoardColumns>
+        <Section title="Connection method">
+          <Choices label="Connection method" options={transports} value={selected} onChange={setSelected} />
+          <Panel>
+            <PanelTitle icon={selected} title={title} detail={detail} />
+            {selected === 'usb' ? (
+              <UsbDiscovery state={usbDiscovery} onConnect={canConnect ? (id) => void connect(id) : undefined}
+                onMonitor={canConnect ? (id) => {
+                  void monitorSerial(id);
+                  router.navigate({ pathname: '/console', params: { view: 'terminal' } });
+                } : undefined} />
+            ) : (
+              <AppText accessibilityLiveRegion="polite" themeColor="pending">
+                {transportDetails[selected].availability}
+              </AppText>
+            )}
+          </Panel>
+        </Section>
+        <>
+          <Section title="Board session">
+            <Panel>
+              {session.status === 'ready' ? (
+                <>
+                  <PanelTitle icon="chip" title={getBoardProfile(session.identity.boardId)?.displayName ?? session.identity.boardId}
+                    detail={session.identity.chip + ' · USB CDC'} />
+                  <TechnicalText>{'Firmware ' + session.identity.firmware}</TechnicalText>
+                  <TechnicalText>{'Revision ' + (session.identity.boardRevision ?? 'Unknown')}</TechnicalText>
+                  <TechnicalText>{session.identity.boardId}</TechnicalText>
+                  <TechnicalText>{formatUsbIdentifier(session.connection)}</TechnicalText>
+                  <BoardAction label="Disconnect" onPress={() => void disconnect()} />
+                </>
+              ) : session.status === 'monitoring' ? (
+                <>
+                  <PanelTitle icon="usb" title={session.microPython?.machine ?? 'USB serial open'} detail={session.microPython
+                    ? 'Reported by MicroPython over USB CDC.'
+                    : session.verificationFailure
+                    ? sessionIssue(session.verificationFailure)
+                    : 'Serial monitoring is active.'} />
+                  {session.microPython && <TechnicalText>{'MicroPython ' + session.microPython.version}</TechnicalText>}
+                  {session.verificationFailure && !session.microPython && <ConnectionFailure />}
+                  <MicroPythonDetailsAction />
+                  <BoardAction label="Disconnect" onPress={() => void disconnect()} />
+                </>
+              ) : session.status === 'error' || session.status === 'recovery' ? (
+                <>
+                  <PanelTitle icon="usb" title="Board session unavailable" detail={sessionIssue(session.reason)} />
+                  <ConnectionFailure />
+                  {session.reason === 'close-timeout' && <BoardAction label="Retry disconnect" onPress={() => void disconnect()} />}
+                </>
+              ) : (
+                <PanelTitle icon="usb" title="No active board session"
+                  detail="Connect to a detected USB device to read its board and firmware details." />
+              )}
+            </Panel>
+          </Section>
+          <Section title="Attached peripherals">
+            <Panel>
+              <PanelTitle icon="usb" title="No peripherals reported"
+                detail="Peripherals appear here when a connected board reports them." />
+            </Panel>
+          </Section>
+        </>
+      </BoardColumns>
     </BoardScreen>
   );
 }
@@ -162,7 +165,7 @@ function UsbDiscovery({
   if (state.devices.length === 0) {
     return (
       <AppText accessibilityLiveRegion="polite" themeColor="textSecondary">
-        No USB devices detected. Connect the board to this phone with a USB data cable or OTG adapter.
+        No USB devices detected. Connect the board to this Android device with a USB data cable or OTG adapter.
       </AppText>
     );
   }

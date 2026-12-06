@@ -174,15 +174,16 @@ export default function ConsoleScreen() {
           </View>
         </>
       )}
-      {!keyboardVisible && (!compact || fullScreen) &&
+      {!keyboardVisible &&
         (state.status === 'monitoring' || traffic.raw.length > 0 || traffic.debug.length > 0) && (
-        <View style={styles.actions}>
+        <ScrollView horizontal style={styles.actionScroll} contentContainerStyle={styles.actions}
+          keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
           {mode === 'terminal' && sessionId && !promptReady && script?.phase !== 'sending' &&
             <BoardAction label={script?.phase === 'running' ? 'Stop script' : 'Interrupt'} onPress={confirmInterrupt} />}
           {state.status === 'monitoring' && <BoardAction label="Disconnect" onPress={() => void disconnect()} />}
           {(traffic.raw.length > 0 || traffic.debug.length > 0) &&
             <BoardAction label="Clear console" onPress={() => { followsTail.current = true; clear(); }} />}
-        </View>
+        </ScrollView>
       )}
     </Panel>
   );
@@ -223,7 +224,8 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   rows: { gap: Spacing.three },
   traceRow: { gap: Spacing.one },
   commandRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  actionScroll: { flexGrow: 0 },
+  actions: { gap: Spacing.two },
   input: {
     ...Typography.console,
     fontFamily: process.env.EXPO_OS === 'android' ? Typography.console.fontFamily : 'monospace',

@@ -3,7 +3,7 @@
     "name": "BoardPilot",
     "slug": "boardpilot",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/boardpilot-launcher.png",
     "scheme": "boardpilot",
     "userInterfaceStyle": "automatic",
@@ -80,7 +80,8 @@
           }
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/with-boardpilot-tab-dimensions"
     ],
     "experiments": {
       "typedRoutes": true,

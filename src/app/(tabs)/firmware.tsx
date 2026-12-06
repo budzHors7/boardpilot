@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { BoardAction, BoardScreen, Choices, DataRows, DevicesLink, Panel, PanelTitle, Section } from '@/components/board-ui';
+import { BoardAction, BoardColumns, BoardScreen, Choices, DataRows, DevicesLink, Panel, PanelTitle, Section } from '@/components/board-ui';
 import { MicroPythonDetailsAction } from '@/components/micropython-details-action';
 import { AppText } from '@/components/ui/app-text';
 import { TechnicalText } from '@/components/ui/technical-text';
@@ -28,34 +28,37 @@ export default function FirmwareScreen() {
   const { identity, microPython, model, device, firmware, version } = useBoardReadout();
   return (
     <BoardScreen title="Firmware" intro="Check the installed version and compatible update methods.">
-      <Panel>
-        <PanelTitle
-          icon="firmware"
-          title={model ?? (device ? classifyUsbDevice(device) : 'Installed firmware')}
-          detail={identity ? 'Verified over USB CDC.' : microPython ? 'Reported by the running MicroPython firmware.'
-            : device ? getUsbDeviceSubtitle(device) : 'Connect a board over USB to read its installed firmware.'}
-        />
-        <DataRows rows={[
-          { label: 'Installed firmware', value: firmware },
-          { label: 'Firmware version', value: version },
-          { label: 'USB device', value: device ? formatUsbIdentifier(device) : undefined },
-        ]} />
-        <MicroPythonDetailsAction />
-        <DevicesLink secondary />
-      </Panel>
+      <BoardColumns>
+        <>
+          <Panel>
+            <PanelTitle
+              icon="firmware"
+              title={model ?? (device ? classifyUsbDevice(device) : 'Installed firmware')}
+              detail={identity ? 'Verified over USB CDC.' : microPython ? 'Reported by the running MicroPython firmware.'
+                : device ? getUsbDeviceSubtitle(device) : 'Connect a board over USB to read its installed firmware.'}
+            />
+            <DataRows rows={[
+              { label: 'Installed firmware', value: firmware },
+              { label: 'Firmware version', value: version },
+              { label: 'USB device', value: device ? formatUsbIdentifier(device) : undefined },
+            ]} />
+            <MicroPythonDetailsAction />
+            <DevicesLink secondary />
+          </Panel>
 
-      <DriveInstaller />
-
-      <Section title="Before updating">
-        <Panel>
-          {requirements.map(({ title, detail }) => (
-            <View key={title} style={styles.requirement}>
-              <AppText variant="cardTitle">{title}</AppText>
-              <AppText themeColor="textSecondary">{detail}</AppText>
-            </View>
-          ))}
-        </Panel>
-      </Section>
+          <DriveInstaller />
+        </>
+        <Section title="Before updating">
+          <Panel>
+            {requirements.map(({ title, detail }) => (
+              <View key={title} style={styles.requirement}>
+                <AppText variant="cardTitle">{title}</AppText>
+                <AppText themeColor="textSecondary">{detail}</AppText>
+              </View>
+            ))}
+          </Panel>
+        </Section>
+      </BoardColumns>
     </BoardScreen>
   );
 }

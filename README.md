@@ -12,7 +12,7 @@
 | Target Android API | 36 |
 | Google Play category | Tools |
 | Supported boards | Waveshare RP2350-USB-A and RP2350-USB-C |
-| Designed for | Android phones in portrait orientation |
+| Designed for | Android phones, tablets, and foldables in portrait and landscape |
 
 ## Phone screenshots
 

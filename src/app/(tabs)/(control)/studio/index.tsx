@@ -1,15 +1,19 @@
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BoardPilotStudio from '../../../../../modules/boardpilot-studio';
 import { BoardAction, Choices, Panel, Section } from '@/components/board-ui';
 import { AppText } from '@/components/ui/app-text';
+import { WideContentWidth } from '@/constants/responsive-layout';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { decodeProject, projectTemplate, studioTargets, type ProjectKind, type ProjectTarget } from '@/features/studio/project';
 import { type StoredProject } from '@/features/studio/project-repository';
 import { studioEnabled } from '@/features/studio/studio-enabled';
 import { getStudioRepository } from '@/features/studio/studio-storage';
 import { StudioField, studioError, useStudioStyles } from '@/features/studio/studio-ui';
+import { useBoardLayout } from '@/hooks/use-board-layout';
 
 const kinds = [
   { value: 'micropython', label: 'MicroPython' },
@@ -22,6 +26,8 @@ export default function StudioRoute() {
 
 function StudioProjects() {
   const studioStyles = useStudioStyles();
+  const { twoColumns } = useBoardLayout();
+  const insets = useSafeAreaInsets();
   const archive = BoardPilotStudio;
   const [projects, setProjects] = useState<Omit<StoredProject, 'files'>[]>();
   const [creating, setCreating] = useState(false);
@@ -67,7 +73,11 @@ function StudioProjects() {
   }
 
   return (
-    <ScrollView style={studioStyles.screen} contentContainerStyle={studioStyles.page}
+    <ScrollView style={studioStyles.screen} contentContainerStyle={[studioStyles.page, styles.content, {
+      maxWidth: twoColumns && !creating ? WideContentWidth : MaxContentWidth,
+      paddingLeft: insets.left + Spacing.three,
+      paddingRight: insets.right + Spacing.three,
+    }]}
       keyboardShouldPersistTaps="handled">
       {creating ? <Section title="New project">
         <Panel>
@@ -98,16 +108,25 @@ function StudioProjects() {
         </View>
         {!projects && !error && <AppText themeColor="textSecondary">Opening projects…</AppText>}
         {projects?.length === 0 && <AppText themeColor="textSecondary">No projects yet.</AppText>}
-        {projects?.map((project) => (
-          <Panel key={project.id}>
-            <AppText variant="cardTitle">{project.name}</AppText>
-            <AppText themeColor="textSecondary">{project.kind === 'micropython' ? 'MicroPython' : 'Firmware'}{' · '}
-              {studioTargets.find(({ value }) => value === project.target)?.label}</AppText>
-            <BoardAction label={'Open ' + project.name} onPress={() => openProject(project.id)} />
-          </Panel>
-        ))}
+        {projects && projects.length > 0 && <View style={[styles.projects, twoColumns && styles.projectGrid]}>
+          {projects.map((project) => (
+            <Panel key={project.id} style={twoColumns && styles.project}>
+              <AppText variant="cardTitle">{project.name}</AppText>
+              <AppText themeColor="textSecondary">{project.kind === 'micropython' ? 'MicroPython' : 'Firmware'}{' · '}
+                {studioTargets.find(({ value }) => value === project.target)?.label}</AppText>
+              <BoardAction label={'Open ' + project.name} onPress={() => openProject(project.id)} />
+            </Panel>
+          ))}
+        </View>}
       </Section>}
       {!!error && <AppText accessibilityLiveRegion="polite" themeColor="pending">{error}</AppText>}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  content: { alignSelf: 'center', width: '100%' },
+  projects: { gap: Spacing.compact },
+  projectGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  project: { width: '48%' },
+});

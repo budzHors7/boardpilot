@@ -1,6 +1,7 @@
 import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BoardPilotStudio from '../../../../../modules/boardpilot-studio';
 import { BoardAction, BoardIconButton, Panel } from '@/components/board-ui';
@@ -14,6 +15,7 @@ import { StudioCodeEditor } from '@/features/studio/studio-code-editor';
 import { studioEnabled } from '@/features/studio/studio-enabled';
 import { getStudioRepository } from '@/features/studio/studio-storage';
 import { StudioField, studioError, useStudioStyles } from '@/features/studio/studio-ui';
+import { useBoardLayout } from '@/hooks/use-board-layout';
 import { useBoardSession } from '@/hooks/use-board-session';
 
 type Form = { action: 'project' | 'add' | 'file'; value: string };
@@ -47,12 +49,18 @@ function ProjectLoader({ id }: { id: string }) {
 function ProjectEditor({ db, initial }: { db: Repository; initial: StoredProject }) {
   const studioStyles = useStudioStyles();
   const styles = useStyles();
+  const { studioSidebar } = useBoardLayout();
+  const { height } = useWindowDimensions();
+  const { left, right } = useSafeAreaInsets();
   const { state, runMicroPythonScript } = useBoardSession();
   const entry = initial.files.find(({ path }) => path === initial.entry) ?? initial.files[0];
   const [project, setProject] = useState(initial);
   const [selected, setSelected] = useState(entry.id);
   const [tabs, setTabs] = useState([entry.id]);
   const [menu, setMenu] = useState<'files' | 'project'>();
+  const [sidebarHidden, setSidebarHidden] = useState(false);
+  const filesVisible = menu === 'files' || (studioSidebar && !sidebarHidden && menu !== 'project');
+  const menuHeight = Math.min(240, Math.floor(height * 0.35));
   const [form, setForm] = useState<Form>();
   const [search, setSearch] = useState(0);
   const [status, setStatus] = useState('Saved on this device');
@@ -171,11 +179,14 @@ function ProjectEditor({ db, initial }: { db: Repository; initial: StoredProject
   }
 
   return (
-    <View style={studioStyles.screen}>
+    <View style={[studioStyles.screen, { paddingLeft: left, paddingRight: right }]}>
       <Stack.Screen options={{ title: project.name }} />
       <View style={styles.tools} accessibilityRole="toolbar">
-        <BoardIconButton icon="folder" label="Files" expanded={menu === 'files'}
-          onPress={() => setMenu(menu === 'files' ? undefined : 'files')} />
+        <BoardIconButton icon="folder" label="Files" expanded={filesVisible}
+          onPress={() => {
+            setSidebarHidden(filesVisible);
+            setMenu(filesVisible ? undefined : 'files');
+          }} />
         <BoardIconButton icon="search" label="Find" onPress={() => { setMenu(undefined); setSearch((value) => value + 1); }} />
         <BoardIconButton icon="project" label="Project" expanded={menu === 'project'}
           onPress={() => setMenu(menu === 'project' ? undefined : 'project')} />
@@ -194,16 +205,7 @@ function ProjectEditor({ db, initial }: { db: Repository; initial: StoredProject
           </Pressable>;
         })}
       </ScrollView>
-      {menu === 'files' && <ScrollView style={styles.menu} contentContainerStyle={styles.menuContent}
-        keyboardShouldPersistTaps="handled">
-        <FileTree files={project.files} active={file.id} onSelect={selectFile} />
-        <View style={studioStyles.actions}>
-          <BoardAction label="New file" onPress={() => setForm({ action: 'add', value: '' })} />
-          <BoardAction label="Rename file" onPress={() => setForm({ action: 'file', value: file.path })} />
-          {file.path !== project.entry && <BoardAction label="Delete file" onPress={removeFile} />}
-        </View>
-      </ScrollView>}
-      {menu === 'project' && <ScrollView style={styles.menu} contentContainerStyle={styles.menuContent}>
+      {menu === 'project' && <ScrollView style={[styles.menu, { maxHeight: menuHeight }]} contentContainerStyle={styles.menuContent}>
         <AppText variant="label">{studioTargets.find(({ value }) => value === project.target)?.label}</AppText>
         {project.kind === 'firmware' && <AppText variant="caption" themeColor="pending">
           Build unavailable on this device. This version needs an Android-compatible {project.framework === 'pico-sdk' ? 'Pico SDK' : 'ESP-IDF'} toolchain.
@@ -214,15 +216,28 @@ function ProjectEditor({ db, initial }: { db: Repository; initial: StoredProject
           <BoardAction label="Delete project" onPress={removeProject} />
         </View>
       </ScrollView>}
-      <StudioCodeEditor file={file} search={search} onEdit={save}
-        onLimit={() => setError('This file has reached the editor size limit.')} />
+      <View style={[styles.workspace, studioSidebar && styles.wideWorkspace]}>
+        {filesVisible && <ScrollView style={[styles.menu, studioSidebar ? styles.sidebar : { maxHeight: menuHeight }]} contentContainerStyle={styles.menuContent}
+          keyboardShouldPersistTaps="handled" accessibilityLabel="Project files">
+          <FileTree files={project.files} active={file.id} onSelect={selectFile} />
+          <View style={studioStyles.actions}>
+            <BoardAction label="New file" onPress={() => setForm({ action: 'add', value: '' })} />
+            <BoardAction label="Rename file" onPress={() => setForm({ action: 'file', value: file.path })} />
+            {file.path !== project.entry && <BoardAction label="Delete file" onPress={removeFile} />}
+          </View>
+        </ScrollView>}
+        <View style={styles.editorPane}>
+          <StudioCodeEditor file={file} search={search} onEdit={save}
+            onLimit={() => setError('This file has reached the editor size limit.')} />
+        </View>
+      </View>
       <View style={styles.status}>
         <AppText variant="caption" themeColor={error ? 'pending' : 'textSecondary'}
           accessibilityLiveRegion={error ? 'polite' : 'none'}>{error || status}</AppText>
       </View>
       <Modal visible={!!form} transparent animationType="fade" onRequestClose={() => { setError(''); setForm(undefined); }}>
         <View style={styles.backdrop}>
-          {!!form && <Panel>
+          {!!form && <Panel style={styles.form}>
             <StudioField autoFocus label={form.action === 'project' ? 'Project name' : 'File path'}
               autoCapitalize={form.action === 'project' ? 'sentences' : 'none'}
               value={form.value} onChangeText={(value) => setForm({ ...form, value })}
@@ -268,9 +283,14 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   tabRow: { alignItems: 'center' },
   tab: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.compact },
   active: { backgroundColor: colors.backgroundSelected },
-  menu: { flexGrow: 0, maxHeight: 240, backgroundColor: colors.backgroundElement },
+  workspace: { flex: 1, minHeight: 0 },
+  wideWorkspace: { flexDirection: 'row' },
+  sidebar: { width: 240, flexGrow: 0, flexShrink: 0, borderEndWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  editorPane: { flex: 1, minWidth: 0, minHeight: 0 },
+  menu: { flexGrow: 0, backgroundColor: colors.backgroundElement },
   menuContent: { gap: Spacing.two, padding: Spacing.compact },
   file: { minHeight: 44, justifyContent: 'center' },
   status: { paddingHorizontal: Spacing.compact, paddingVertical: Spacing.one },
+  form: { width: '100%', maxWidth: 500, alignSelf: 'center' },
   backdrop: { flex: 1, justifyContent: 'center', padding: Spacing.three, backgroundColor: '#0009' },
 }));

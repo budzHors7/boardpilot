@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { BoardAction, BoardMark, BoardScreen, DataRows, DevicesLink, Panel, Section } from '@/components/board-ui';
+import { BoardAction, BoardColumns, BoardMark, BoardScreen, DataRows, DevicesLink, Panel, Section } from '@/components/board-ui';
 import { MicroPythonDetailsAction } from '@/components/micropython-details-action';
 import { AppText } from '@/components/ui/app-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -35,31 +35,34 @@ export default function ControlScreen() {
         <DevicesLink />
       </Panel>
 
-      <Section title="Board session">
-        <Panel>
-          <DataRows rows={[
-            { label: 'Board model', value: model },
-            { label: 'Transport', value: hasPort ? 'USB CDC' : undefined },
-            { label: 'Firmware', value: firmware },
-            { label: 'Firmware version', value: version },
-            { label: 'USB device', value: device ? classifyUsbDevice(device) : undefined },
-          ]} />
-          <MicroPythonDetailsAction />
-        </Panel>
-      </Section>
+      <BoardColumns>
+        <Section title="Board session">
+          <Panel>
+            <DataRows rows={[
+              { label: 'Board model', value: model },
+              { label: 'Transport', value: hasPort ? 'USB CDC' : undefined },
+              { label: 'Firmware', value: firmware },
+              { label: 'Firmware version', value: version },
+              { label: 'USB device', value: device ? classifyUsbDevice(device) : undefined },
+            ]} />
+            <MicroPythonDetailsAction />
+          </Panel>
+        </Section>
+        <>
+          {studioEnabled && <Section title="Studio">
+            <Panel>
+              <AppText themeColor="textSecondary">Write MicroPython or start a firmware project.</AppText>
+              <BoardAction label="Open Studio" onPress={() => router.push('/studio')} />
+            </Panel>
+          </Section>}
 
-      {studioEnabled && <Section title="Studio">
-        <Panel>
-          <AppText themeColor="textSecondary">Write MicroPython or start a firmware project.</AppText>
-          <BoardAction label="Open Studio" onPress={() => router.push('/studio')} />
-        </Panel>
-      </Section>}
-
-      <Section title="Board controls">
-        <AppText themeColor="textSecondary">
-          Controls appear when a connected board reports what it supports.
-        </AppText>
-      </Section>
+          <Section title="Board controls">
+            <AppText themeColor="textSecondary">
+              Controls appear when a connected board reports what it supports.
+            </AppText>
+          </Section>
+        </>
+      </BoardColumns>
     </BoardScreen>
   );
 }

@@ -7,7 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { TechnicalText } from '@/components/ui/technical-text';
+import { WideContentWidth } from '@/constants/responsive-layout';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useBoardLayout } from '@/hooks/use-board-layout';
 import { useBoardSession } from '@/hooks/use-board-session';
 import { createThemedStyles, useAppearance, useTheme } from '@/hooks/use-theme';
 
@@ -90,11 +92,13 @@ export function BoardScreen({
 }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
+  const { twoColumns } = useBoardLayout();
   const { state } = useBoardSession();
   const colors = useTheme();
   const connected = state.status === 'ready' || state.status === 'monitoring';
   const statusColor = connected ? 'connected' : state.status === 'disconnected' ? 'disconnected' : 'pending';
   const contentStyle = [styles.content, compact && styles.compactContent, {
+    maxWidth: twoColumns ? WideContentWidth : MaxContentWidth,
     paddingTop: insets.top + Spacing.three,
     paddingLeft: insets.left + Spacing.three,
     paddingRight: insets.right + Spacing.three,
@@ -134,6 +138,18 @@ export function BoardScreen({
       contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled">
       {content}
     </ScrollView>
+  );
+}
+
+export function BoardColumns({ children }: { children: [ReactNode, ReactNode] }) {
+  const styles = useStyles();
+  const { twoColumns } = useBoardLayout();
+
+  return (
+    <View style={[styles.columns, twoColumns && styles.columnRow]}>
+      <View style={[styles.column, twoColumns && styles.columnWide]}>{children[0]}</View>
+      <View style={[styles.column, twoColumns && styles.columnWide]}>{children[1]}</View>
+    </View>
   );
 }
 
@@ -335,6 +351,10 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   title: { gap: Spacing.one },
   section: { gap: Spacing.compact },
+  columns: { gap: Spacing.four },
+  columnRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  column: { minWidth: 0, gap: Spacing.four },
+  columnWide: { flex: 1 },
   panel: {
     gap: Spacing.three,
     padding: Spacing.three,
