@@ -11,7 +11,7 @@
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#4C52CD",
-        "foregroundImage": "./assets/images/monochrome-icon.png",
+        "foregroundImage": "./assets/images/adaptive-icon.png",
         "monochromeImage": "./assets/images/monochrome-icon.png"
       },
       "softwareKeyboardLayoutMode": "resize",
